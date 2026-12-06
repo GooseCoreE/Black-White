@@ -51,7 +51,6 @@ canvas{display:block;touch-action:none;animation:fadeIn .6s ease}
 #onlineBox b{color:#fff;font-size:12px}
 #onlineBox div{font-size:12px;margin:8px 0}
 #toast{position:fixed;top:20px;left:50%;transform:translateX(-50%);background:#fff;color:#000;padding:10px 18px;border-radius:20px;font-weight:900;font-size:13px;z-index:200;display:none}
-/* TAMBAHAN TEMA */
 .themeGrid{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin-top:8px}
 .themeBtn{border:2px solid #444;border-radius:10px;padding:0;overflow:hidden;cursor:pointer;background:#222}
 .themeBtn.on{border-color:#fff;box-shadow:0 0 0 2px #fff}
@@ -87,7 +86,6 @@ canvas{display:block;touch-action:none;animation:fadeIn .6s ease}
   <button class="bigBtn" onclick="goPage('mainPage')" id="btnMain">MAIN</button>
   <button class="bigBtn dark" onclick="goPage('settingPage')" id="btnSetting">SETTING / PENGATURAN</button>
   <button class="bigBtn dark" onclick="goPage('themePage')">GANTI TEMA</button>
-  <div class="stats" id="lobbyStats">Menang: 0 &nbsp;|&nbsp; Kalah: 0 &nbsp;|&nbsp; Remis: 0</div>
   <div class="ver">BLACK WHITE &nbsp;•&nbsp; V 1.0 &nbsp;•&nbsp; KALA STUDIO</div>
 </div>
 <div id="themePage" class="page" style="display:none">
@@ -151,7 +149,7 @@ canvas{display:block;touch-action:none;animation:fadeIn .6s ease}
     </div>
     <div class="row"><span>Privacy Policy</span><button onclick="showPrivacy()" style="background:#222;color:#fff;border:1px solid #555;padding:8px 12px;border-radius:8px">LIHAT</button></div>
     <div id="privacyBox" style="display:none;background:#111;padding:12px;border-radius:10px;font-size:11px;color:#aaa;line-height:1.6">
-      <b style="color:#fff">Privacy Policy - BLACK WHITE v1.0 - KALA STUDIO</b><br><br>Game ini tidak mengumpulkan, menyimpan, atau membagikan data pribadi pengguna. Statistik menang/kalah hanya tersimpan di perangkat pengguna. Mode Online hanya menggunakan link untuk menghubungkan pemain, tidak menyimpan data di server. Game ini tidak menampilkan iklan yang melacak pengguna. Jika ada pertanyaan, hubungi KALA STUDIO.
+      <b style="color:#fff">Privacy Policy - BLACK WHITE v1.0 - KALA STUDIO</b><br><br>Game ini tidak mengumpulkan, menyimpan, atau membagikan data pribadi pengguna. Mode Online hanya menggunakan link untuk menghubungkan pemain, tidak menyimpan data di server. Game ini tidak menampilkan iklan yang melacak pengguna. Jika ada pertanyaan, hubungi KALA STUDIO.
     </div>
   </div>
   <button class="bigBtn dark" onclick="goPage('lobbyPage')" id="btnBack2">KEMBALI</button>
@@ -202,11 +200,6 @@ let historyStack=[], moveList=[];
 let botLevel='easy';
 let botThinking=false, botTimer=null;
 function clearBotTimer(){ if(botTimer){ clearTimeout(botTimer); botTimer=null; } botThinking=false; }
-let stats={win:0,lose:0,draw:0};
-try{ let s=JSON.parse(localStorage.getItem('blackBoard_stats')||'{}'); if(s.win!=null) stats=s; }catch(e){}
-function saveStats(){ try{ localStorage.setItem('blackBoard_stats', JSON.stringify(stats)); }catch(e){} updateStatsUI(); }
-function updateStatsUI(){ let el=document.getElementById('lobbyStats'); if(el) el.textContent='Menang: '+stats.win+'  |  Kalah: '+stats.lose+'  |  Remis: '+stats.draw; }
-updateStatsUI();
 function fmtTime(s){ let m=Math.floor(s/60), ss=s%60; return m+':'+(ss<10?'0':'')+ss; }
 function updateTimerUI(){ let el=document.getElementById('timerBar'); if(timerMinutes==0){ el.style.display='none'; return; } el.style.display='inline-block'; el.innerHTML='Putih: '+fmtTime(timeW)+' &nbsp;|&nbsp; Hitam: '+fmtTime(timeB); el.classList.toggle('low', timeW<30||timeB<30); }
 function startTimer(){ stopTimer(); if(timerMinutes==0) return; timeW=timerMinutes*60; timeB=timerMinutes*60; updateTimerUI(); timerInt=setInterval(()=>{ if(inLobby||gameOver||isAnimating) return; if(turn=='w') timeW--; else timeB--; updateTimerUI(); if(timeW<=0){ endByTime('b'); } if(timeB<=0){ endByTime('w'); } },1000); }
@@ -215,7 +208,6 @@ function endByTime(winner){
   if(gameOver) return; gameOver=true; stopTimer(); clearBotTimer();
   document.getElementById('st').textContent='WAKTU HABIS - '+(winner=='w'?'Putih':'Hitam')+' menang';
   sfxWin();
-  if(gameMode=='bot'){ if(winner==myColor) stats.win++; else stats.lose++; saveStats(); }
 }
 window.pickTimer=(v)=>{ timerMinutes=parseInt(v); };
 window.pickBotLevel=(v)=>{ botLevel=v; };
@@ -256,7 +248,7 @@ window.setLang=(v)=>{lang=v;applyLang();};
 window.setGfx=(v)=>{gfx=v; if(v=='low'){ren.setPixelRatio(1); ren.shadowMap.enabled=false;} else if(v=='med'){ren.setPixelRatio(1.25); ren.shadowMap.enabled=true;} else {ren.setPixelRatio(Math.min(devicePixelRatio,1.5)); ren.shadowMap.enabled=true;} };
 window.showInfo=()=>{ let b=document.getElementById('infoBox'); b.style.display=b.style.display=='none'?'block':'none'; };
 window.goPage=(id)=>{ ['lobbyPage','mainPage','settingPage','themePage'].forEach(p=>{ document.getElementById(p).style.display=p==id?'flex':'none'; }); };
-window.toLobby=()=>{ inLobby=true; stopTimer(); clearBotTimer(); exitLandscape(); goPage('lobbyPage'); document.getElementById('ui').style.display='none'; document.getElementById('btns').style.display='none'; document.getElementById('btnShow').style.display='none'; updateStatsUI(); };
+window.toLobby=()=>{ inLobby=true; stopTimer(); clearBotTimer(); exitLandscape(); goPage('lobbyPage'); document.getElementById('ui').style.display='none'; document.getElementById('btns').style.display='none'; document.getElementById('btnShow').style.display='none'; };
 window.pickMode=(m)=>{ gameMode=m; document.getElementById('btnBot').classList.toggle('on',m=='bot'); document.getElementById('btnDuel').classList.toggle('on',m=='duel'); document.getElementById('btnOnline').classList.toggle('on',m=='online'); if(m=='online'){ startOnline(); } else { document.getElementById('onlineBox').style.display='none'; } };
 window.pickColor=(c)=>{ chosenColor=c; myColor=c; document.getElementById('btnWhite').classList.toggle('on',c=='w'); document.getElementById('btnBlack').classList.toggle('on',c=='b'); document.getElementById('colorHint').textContent=c=='w'?STR[lang].whiteHint:STR[lang].blackHint; };
 function getBaseUrl(){ return location.href.split('?')[0].split('#')[0]; }
@@ -273,7 +265,6 @@ window.startGameFromMain=async()=>{
 window.startGame=(mode)=>{ gameMode=mode; startGameFromMain(); };
 let params=new URLSearchParams(location.search);
 if(params.get('room')){ roomId=params.get('room'); myColor=params.get('color')||'b'; chosenColor=myColor; gameMode='online'; document.getElementById('lobbySub').textContent='Kamu diundang ke Room '+roomId+' - Kamu '+(myColor=='w'?'PUTIH':'HITAM'); setTimeout(()=>{ goPage('mainPage'); pickMode('online'); pickColor(myColor); document.getElementById('onlineLink').textContent='Room: '+roomId+' - Kamu '+(myColor=='w'?'PUTIH':'HITAM'); document.getElementById('onlineBox').style.display='block'; },300); }
-// TAMBAHAN TEMA - DATA
 const BOARD_THEMES={
   blackwhite:{name:'Black White',light:0xffffff,dark:0x111111,frame:0x0a0a0a,floor:0x0f0f0f,desc:'Black White: Hitam Putih klasik, tema asli game ini'},
   green:{name:'Green',light:0xEEEED2,dark:0x769656,frame:0x3a4a2a,floor:0x1a2416,desc:'Green: Hijau seperti di Chess.com, paling populer'},
@@ -330,7 +321,6 @@ const frame=new THREE.Mesh(new THREE.BoxGeometry(9.9,0.32,9.9),new THREE.MeshSta
 frame.position.y=-0.19; frame.receiveShadow=true; frame.castShadow=true; boardGroup.add(frame); window._frame=frame;
 for(let x=0;x<8;x++)for(let z=0;z<8;z++){ const m=new THREE.Mesh(new THREE.BoxGeometry(TILE-0.02,0.12,TILE-0.02),(x+z)%2==0?matW:matB); m.position.set((x-3.5)*TILE,0,(z-3.5)*TILE); m.receiveShadow=true; m.castShadow=true; boardGroup.add(m); }
 const floor=new THREE.Mesh(new THREE.PlaneGeometry(70,70),new THREE.MeshStandardMaterial({color:_bt.floor,roughness:0.9,metalness:0})); floor.rotation.x=-Math.PI/2; floor.position.y=-0.36; floor.receiveShadow=true; scene.add(floor); window._floor=floor;
-// ===== LABEL A-H & 1-8 DI PINGGIR PAPAN =====
 function makeLabel(txt){
   const c=document.createElement('canvas'); c.width=128; c.height=128;
   const ctx=c.getContext('2d'); ctx.fillStyle='#ffffff'; ctx.font='900 80px Georgia, serif'; ctx.textAlign='center'; ctx.textBaseline='middle'; ctx.fillText(txt,64,68);
@@ -348,7 +338,6 @@ for(let y=0;y<8;y++){
   let n1=makeLabel(num); n1.position.x=-4.85; n1.position.z=(y-3.5)*TILE; scene.add(n1);
   let n2=makeLabel(num); n2.position.x=4.85; n2.position.z=(y-3.5)*TILE; scene.add(n2);
 }
-// ===== AKHIR LABEL =====
 let _pt=PIECE_THEMES[curPieceTheme];
 const pMatW=new THREE.MeshStandardMaterial({color:_pt.white,roughness:0.18,metalness:_pt.whiteMetal});
 const pMatB=new THREE.MeshStandardMaterial({color:_pt.black,roughness:0.22,metalness:_pt.blackMetal});
@@ -442,7 +431,6 @@ function syncPieces(){
     gameOver=true; stopTimer(); clearBotTimer();
     txt=chk?('SKAKMAT - '+(turn=='w'?'Hitam':'Putih')+' menang'):'REMIS';
     if(chk) sfxWin();
-    if(gameMode=='bot'){ if(chk){ let winner=turn=='w'?'b':'w'; if(winner==myColor) stats.win++; else stats.lose++; } else stats.draw++; saveStats(); }
   }
   else if(chk && !lastCheck) sfxCheck();
   lastCheck=chk;
